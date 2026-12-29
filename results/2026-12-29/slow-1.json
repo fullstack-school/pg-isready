@@ -1,0 +1,122 @@
+[
+  {
+    "check": "pg_isready, socket",
+    "image": "19.0",
+    "init": "slow",
+    "healthyMs": 1241,
+    "tempServerMs": 837,
+    "realServerMs": 9269,
+    "appExit": 2,
+    "appOutput": "psql: error: connection to server at \"db\" (172.18.0.2), port 5432 failed: Connection refused  Is the server running on that host and accepting TCP/IP connections?"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "19.0",
+    "init": "slow",
+    "healthyMs": 9666,
+    "tempServerMs": 756,
+    "realServerMs": 9186,
+    "appExit": 0,
+    "appOutput": "2"
+  },
+  {
+    "check": "SELECT 1, socket",
+    "image": "19.0",
+    "init": "slow",
+    "healthyMs": 1176,
+    "tempServerMs": 760,
+    "realServerMs": 9193,
+    "appExit": 2,
+    "appOutput": "psql: error: connection to server at \"db\" (172.18.0.2), port 5432 failed: Connection refused  Is the server running on that host and accepting TCP/IP connections?"
+  },
+  {
+    "check": "SELECT 1, TCP",
+    "image": "19.0",
+    "init": "slow",
+    "healthyMs": 9671,
+    "tempServerMs": 766,
+    "realServerMs": 9199,
+    "appExit": 0,
+    "appOutput": "2"
+  },
+  {
+    "check": "seeded rows, socket",
+    "image": "19.0",
+    "init": "slow",
+    "healthyMs": 9690,
+    "tempServerMs": 755,
+    "realServerMs": 9184,
+    "appExit": 0,
+    "appOutput": "2"
+  },
+  {
+    "check": "seeded rows, TCP",
+    "image": "19.0",
+    "init": "slow",
+    "healthyMs": 9664,
+    "tempServerMs": 751,
+    "realServerMs": 9178,
+    "appExit": 0,
+    "appOutput": "2"
+  },
+  {
+    "check": "pg_isready, socket",
+    "image": "18.7",
+    "init": "slow",
+    "healthyMs": 1174,
+    "tempServerMs": 776,
+    "realServerMs": 9201,
+    "appExit": 2,
+    "appOutput": "psql: error: connection to server at \"db\" (172.18.0.2), port 5432 failed: Connection refused  Is the server running on that host and accepting TCP/IP connections?"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "18.7",
+    "init": "slow",
+    "healthyMs": 9664,
+    "tempServerMs": 776,
+    "realServerMs": 9202,
+    "appExit": 0,
+    "appOutput": "2"
+  },
+  {
+    "check": "SELECT 1, socket",
+    "image": "18.7",
+    "init": "slow",
+    "healthyMs": 1175,
+    "tempServerMs": 769,
+    "realServerMs": 9199,
+    "appExit": 2,
+    "appOutput": "psql: error: connection to server at \"db\" (172.18.0.2), port 5432 failed: Connection refused  Is the server running on that host and accepting TCP/IP connections?"
+  },
+  {
+    "check": "SELECT 1, TCP",
+    "image": "18.7",
+    "init": "slow",
+    "healthyMs": 9665,
+    "tempServerMs": 769,
+    "realServerMs": 9194,
+    "appExit": 0,
+    "appOutput": "2"
+  },
+  {
+    "check": "seeded rows, socket",
+    "image": "18.7",
+    "init": "slow",
+    "healthyMs": 9695,
+    "tempServerMs": 770,
+    "realServerMs": 9196,
+    "appExit": 0,
+    "appOutput": "2"
+  },
+  {
+    "check": "seeded rows, TCP",
+    "image": "18.7",
+    "init": "slow",
+    "healthyMs": 9666,
+    "tempServerMs": 782,
+    "realServerMs": 9209,
+    "appExit": 0,
+    "appOutput": "2"
+  }
+]

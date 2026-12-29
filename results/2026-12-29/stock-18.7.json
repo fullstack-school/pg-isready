@@ -1,0 +1,202 @@
+[
+  {
+    "check": "pg_isready, socket",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2573,
+    "tempServerMs": 1331,
+    "realServerMs": 1747,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, socket",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2218,
+    "tempServerMs": 890,
+    "realServerMs": 1201,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, socket",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 1154,
+    "tempServerMs": 784,
+    "realServerMs": 1102,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, socket",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2205,
+    "tempServerMs": 768,
+    "realServerMs": 1235,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, socket",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 1185,
+    "tempServerMs": 808,
+    "realServerMs": 1161,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, socket",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 1164,
+    "tempServerMs": 851,
+    "realServerMs": 1119,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, socket",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2213,
+    "tempServerMs": 768,
+    "realServerMs": 1186,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, socket",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2207,
+    "tempServerMs": 848,
+    "realServerMs": 1163,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, socket",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 1157,
+    "tempServerMs": 784,
+    "realServerMs": 1131,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, socket",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 1436,
+    "tempServerMs": 1058,
+    "realServerMs": 1389,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 1178,
+    "tempServerMs": 778,
+    "realServerMs": 1120,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2202,
+    "tempServerMs": 767,
+    "realServerMs": 1189,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2206,
+    "tempServerMs": 773,
+    "realServerMs": 1178,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2241,
+    "tempServerMs": 853,
+    "realServerMs": 1190,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2288,
+    "tempServerMs": 832,
+    "realServerMs": 1233,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 1298,
+    "tempServerMs": 962,
+    "realServerMs": 1233,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2216,
+    "tempServerMs": 869,
+    "realServerMs": 1254,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2252,
+    "tempServerMs": 950,
+    "realServerMs": 1398,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2214,
+    "tempServerMs": 799,
+    "realServerMs": 1233,
+    "appExit": 0,
+    "appOutput": "1"
+  },
+  {
+    "check": "pg_isready, TCP",
+    "image": "18.7",
+    "init": "none",
+    "healthyMs": 2234,
+    "tempServerMs": 828,
+    "realServerMs": 1177,
+    "appExit": 0,
+    "appOutput": "1"
+  }
+]

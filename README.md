@@ -7,12 +7,27 @@ Six readiness checks for the official Postgres image, each timed against a slow 
 <!-- run compare -->
 ```console
 $ npm run --silent report
-REPORT
+| Init script sleeps 8 s | Healthy at | Real server up at | Healthy early | First query worked |
+|---|---|---|---|---|
+| pg_isready, socket | 1.2 s | 9.2 s | 10 of 10 | 0 of 10 |
+| pg_isready, TCP | 9.6 s | 9.2 s | 0 of 10 | 10 of 10 |
+| SELECT 1, socket | 1.1 s | 9.2 s | 10 of 10 | 0 of 10 |
+| SELECT 1, TCP | 9.6 s | 9.2 s | 0 of 10 | 10 of 10 |
+| seeded rows, socket | 9.6 s | 9.2 s | 0 of 10 | 10 of 10 |
+| seeded rows, TCP | 9.6 s | 9.2 s | 0 of 10 | 10 of 10 |
+| No init scripts | Healthy at | Real server up at | Healthy early | First query worked |
+|---|---|---|---|---|
+| pg_isready, socket | 1.2 s | 1.0 s | 0 of 20 | 20 of 20 |
+| pg_isready, TCP | 1.1 s | 0.9 s | 0 of 20 | 20 of 20 |
 ```
 
 ## What it shows
 
-FINDINGS
+Measured on 29 December 2026 on GitHub's `ubuntu-24.04` runners in [run 52539893153](https://github.com/fullstack-school/pg-isready/actions/runs/52539893153), on Postgres 19.0 and 18.7. The article is [pg_isready says yes while your init scripts are still running](https://fullstack.school/pg-isready/).
+
+- On a first start the image runs your init scripts on a temporary server that listens on the Unix socket only. `pg_isready` with no `-h` passes there, about 8 seconds early with an 8-second script.
+- Over TCP every check waited. After a failed init script and a restart, though, `pg_isready -h 127.0.0.1` passes on a half-built database.
+- A GitHub Actions service container does the same: with a slow init script, the bare `pg_isready` from GitHub's docs let the job start too early.
 
 ## Run it
 
@@ -36,6 +51,20 @@ Copy the healthcheck, and change the query to ask for the last thing your init s
 
 <!-- include: compose.yaml#fixed -->
 ```yaml
+db:
+  image: postgres:19.0
+  environment:
+    POSTGRES_PASSWORD: secret
+    POSTGRES_DB: app
+  volumes:
+    - ./db/init:/docker-entrypoint-initdb.d:ro
+  healthcheck:
+    test: ["CMD", "psql", "-h", "127.0.0.1", "-U", "postgres", "-d", "app", "-c", "SELECT 1/count(*) FROM plans"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+    start_period: 60s
+    start_interval: 1s
 ```
 
 If no init script matters to your app, `pg_isready -h 127.0.0.1` is enough. Keep the `-h`.
