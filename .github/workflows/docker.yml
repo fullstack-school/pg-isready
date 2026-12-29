@@ -1,0 +1,94 @@
+# The claims as tests on real Docker Compose, then the timings, then the same checks on service containers.
+name: docker
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [slow-init, failed-init, inputs, fixed]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: bash scripts/install-compose.sh
+      - run: node --test --test-concurrency=1 --test-reporter=spec test/docker/${{ matrix.file }}.test.ts
+  # Each round runs every check on one machine, so the checks in a round can be compared.
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [slow 1, slow 2, slow 3, slow 4, slow 5, stock 19.0, stock 18.7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: bash scripts/install-compose.sh
+      - run: docker pull -q postgres:19.0 && docker pull -q postgres:18.7
+      - run: node scripts/measure.ts ${{ matrix.run }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.run }}
+          path: results/raw/
+  # A service container starts before checkout, so its slow init script comes from the command.
+  services:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: pg_isready, socket
+            check: pg_isready -U postgres -d app
+            interval: 1s
+          - name: pg_isready, socket, every 10 s
+            check: pg_isready
+            interval: 10s
+          - name: pg_isready, TCP
+            check: pg_isready -h 127.0.0.1 -U postgres -d app
+            interval: 1s
+          - name: seeded rows, TCP
+            check: psql -h 127.0.0.1 -U postgres -d app -c 'SELECT 1/count(*) FROM plans'
+            interval: 1s
+    services:
+      db:
+        image: postgres:19.0
+        env:
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: app
+        ports: ['5432:5432']
+        entrypoint: bash
+        command: >-
+          -c "echo 'CREATE TABLE plans (id int); SELECT pg_sleep(20); INSERT INTO plans VALUES (1), (2);'
+          > /docker-entrypoint-initdb.d/10-slow.sql && exec docker-entrypoint.sh postgres"
+        options: >-
+          --health-cmd "${{ matrix.check }}"
+          --health-interval ${{ matrix.interval }}
+          --health-timeout 3s
+          --health-retries 60
+    env:
+      PGPASSWORD: secret
+      ID: ${{ job.services.db.id }}
+    steps:
+      - name: The job's first query
+        id: query
+        continue-on-error: true
+        run: psql -h localhost -U postgres -d app -Atc 'SELECT count(*) FROM plans'
+      - name: When the check first passed
+        run: |
+          echo "${{ matrix.name }}: first query ${{ steps.query.outcome }}"
+          docker inspect "$ID" --format '{{.State.StartedAt}} {{json .State.Health.Log}}' | head -c 1500
+          docker logs -t "$ID" 2>&1 | grep 'ready to accept connections'

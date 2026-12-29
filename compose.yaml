@@ -1,0 +1,26 @@
+# The setup to copy: the check asks over TCP for the last thing the init scripts make.
+services:
+  # #region fixed
+  db:
+    image: postgres:19.0
+    environment:
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: app
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "psql", "-h", "127.0.0.1", "-U", "postgres", "-d", "app", "-c", "SELECT 1/count(*) FROM plans"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+      start_interval: 1s
+  # #endregion
+  app:
+    image: postgres:19.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: secret
+    command: psql -h db -U postgres -d app -Atc "SELECT count(*) FROM plans"
