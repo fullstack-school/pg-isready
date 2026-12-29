@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { copyFileSync, cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { chmodSync, copyFileSync, cpSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -27,6 +27,7 @@ export class Lab {
   env: NodeJS.ProcessEnv;
 
   constructor(options: Options) {
+    chmodSync(this.dir, 0o755); // mkdtemp makes it private, and the container reads it as postgres
     const init = options.init ?? 'plain';
     if (init !== 'none') cpSync(path.join(root, 'db/init'), this.dir, { recursive: true });
     if (init === 'slow' || init === 'broken') {
