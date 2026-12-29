@@ -24,6 +24,7 @@ test('a failed init script comes back healthy after a restart', async () => {
 test('SELECT 1 over TCP passes on the half-built database too', async () => {
   await using lab = await afterRestart(checks['SELECT 1, TCP']);
   assert.ok(await lab.until(async () => (await lab.health()) === 'healthy', 10_000));
+  assert.equal((await lab.exec(checks['pg_isready, socket'])).code, 0);
   assert.equal((await lab.firstQuery()).out, '0');
 });
 

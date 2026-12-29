@@ -25,6 +25,12 @@ test('psql on 127.0.0.1 accepts a wrong password, on its own address it does not
 });
 // #endregion
 
+test('all six checks pass with the wrong password, socket or 127.0.0.1', async () => {
+  for (const [name, check] of Object.entries(checks)) {
+    assert.equal((await lab.exec(check, { PGPASSWORD: 'wrong' })).code, 0, name);
+  }
+});
+
 test('pg_isready exits 0 when no connection is free', async () => {
   await lab.exec(
     `psql -U postgres -d app -c "CREATE ROLE web LOGIN PASSWORD 'web' CONNECTION LIMIT -1"`,
@@ -39,7 +45,7 @@ test('pg_isready exits 0 when no connection is free', async () => {
   const select = await lab.exec("psql -h 127.0.0.1 -U web -d app -c 'SELECT 1'");
   assert.equal(ready.code, 0);
   assert.equal(select.code, 2);
-  assert.match(select.out, /remaining connection slots|too many clients/);
+  assert.match(select.out, /remaining connection slots are reserved/);
   await held;
 });
 
