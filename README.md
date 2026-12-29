@@ -59,7 +59,9 @@ db:
   volumes:
     - ./db/init:/docker-entrypoint-initdb.d:ro
   healthcheck:
-    test: ["CMD", "psql", "-h", "127.0.0.1", "-U", "postgres", "-d", "app", "-c", "SELECT 1/count(*) FROM plans"]
+    test: >-
+      psql -h 127.0.0.1 -U postgres -d app
+      -c 'SELECT 1/count(*) FROM plans'
     interval: 2s
     timeout: 3s
     retries: 30
