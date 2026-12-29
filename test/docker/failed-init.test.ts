@@ -4,28 +4,34 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { checks } from '../../src/checks.ts';
 import { Lab } from '../../src/lab.ts';
 
+/** Starts the database alone with a broken init script, until Docker has restarted it. */
+async function afterRestart(check: string) {
+  const lab = new Lab({ check, init: 'broken', restart: 'on-failure', retries: 10 });
+  await lab.docker('compose', 'up', '-d', '--quiet-pull', 'db');
+  await lab.until(async () => (await lab.logs('db')).includes('Skipping initialization'), 20_000);
+  return lab;
+}
+
 // #region half
 test('a failed init script comes back healthy after a restart', async () => {
-  const check = checks['pg_isready, TCP'];
-  await using lab = new Lab({ check, init: 'broken', restart: 'on-failure' });
+  await using lab = await afterRestart(checks['pg_isready, TCP']);
+  assert.ok(await lab.until(async () => (await lab.health()) === 'healthy', 10_000));
   const app = await lab.firstQuery();
-  assert.equal(await lab.health(), 'healthy');
   assert.equal(app.out, '0'); // the table is there, the seed never ran
 });
 // #endregion
 
 test('SELECT 1 over TCP passes on the half-built database too', async () => {
-  const check = checks['SELECT 1, TCP'];
-  await using lab = new Lab({ check, init: 'broken', restart: 'on-failure' });
+  await using lab = await afterRestart(checks['SELECT 1, TCP']);
+  assert.ok(await lab.until(async () => (await lab.health()) === 'healthy', 10_000));
   assert.equal((await lab.firstQuery()).out, '0');
 });
 
 test('the check for seeded rows never passes on the half-built database', async () => {
-  const check = checks['seeded rows, TCP'];
-  await using lab = new Lab({ check, init: 'broken', restart: 'on-failure', retries: 10 });
-  const app = await lab.firstQuery();
-  assert.equal(app.started, false);
-  assert.match(app.out, /unhealthy/);
+  await using lab = await afterRestart(checks['seeded rows, TCP']);
+  assert.ok(await lab.until(async () => (await lab.health()) === 'unhealthy', 25_000));
+  assert.equal((await lab.exec(checks['pg_isready, TCP'])).code, 0); // the server itself is up
+  assert.equal((await lab.firstQuery()).started, false);
   assert.match(await lab.logs('db'), /type "currency_code" does not exist/);
 });
 
