@@ -11,7 +11,7 @@
       },
       {
         "value": "0 of 10",
-        "label": "first queries that worked after the socket check, against 10 of 10 after the same check over TCP"
+        "label": "first queries that worked after pg_isready on the socket, against 10 of 10 after pg_isready over TCP"
       },
       {
         "value": "0.3 s",
