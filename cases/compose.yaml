@@ -21,4 +21,4 @@ services:
         condition: service_healthy
     environment:
       PGPASSWORD: secret
-    command: psql -h db -U postgres -d app -Atc "SELECT count(*) FROM plans"
+    command: psql -h db -U postgres -d app -Atc "${QUERY}"

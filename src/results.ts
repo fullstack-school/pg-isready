@@ -5,6 +5,8 @@ export type Row = {
   image: string;
   init: string;
   healthyMs: number | null;
+  /** The image's temporary server: when it was ready. Only on a first start. */
+  tempServerMs: number;
   realServerMs: number;
   appExit: number;
   appOutput: string;
@@ -33,6 +35,7 @@ export function summary(rows: Row[]) {
       early: group.filter((r) => r.healthyMs !== null && r.healthyMs < r.realServerMs).length,
       worked: group.filter((r) => r.appExit === 0).length,
       healthyMs: Math.round(median(healthy)),
+      tempServerMs: Math.round(median(group.map((r) => r.tempServerMs))),
       realServerMs: Math.round(median(group.map((r) => r.realServerMs))),
     };
   });

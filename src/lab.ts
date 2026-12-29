@@ -17,6 +17,8 @@ export type Options = {
   interval?: string;
   retries?: number;
   startPeriod?: string;
+  /** The app's first query. */
+  query?: string;
 };
 
 export type Result = { code: number; out: string };
@@ -43,6 +45,7 @@ export class Lab {
       RESTART: options.restart ?? 'no',
       INTERVAL: options.interval ?? '1s',
       RETRIES: String(options.retries ?? 60),
+      QUERY: options.query ?? 'SELECT count(*) FROM plans',
       START_PERIOD: options.startPeriod ?? '0s',
     };
   }

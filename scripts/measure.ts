@@ -14,12 +14,13 @@ async function measure(name: CheckName, options: Omit<Options, 'check'>): Promis
   const since = (time: string) => Date.parse(time) - Date.parse(state.StartedAt);
   // The entrypoint starts Postgres twice on an empty volume: the second "ready" line is the real server.
   await lab.until(async () => (await ready(lab)).length > 1, 20_000);
-  const real = (await ready(lab)).at(-1) ?? '';
+  const [temp = '', real = ''] = await ready(lab);
   return {
     check: name,
     image: options.pg ?? '19.0',
     init: options.init ?? 'plain',
     healthyMs: pass ? since(pass.End) : null,
+    tempServerMs: since(temp),
     realServerMs: since(real),
     appExit: app.code,
     appOutput: app.out.split('\n').join(' ').replaceAll('\t', ' '),
@@ -43,8 +44,10 @@ if (mode === 'slow') {
     for (const name of Object.keys(checks) as CheckName[]) await add(name, { pg, init: 'slow' });
   }
 } else {
-  for (let i = 0; i < 10; i++) await add('pg_isready, socket', { pg: arg, init: 'none' });
-  for (let i = 0; i < 10; i++) await add('pg_isready, TCP', { pg: arg, init: 'none' });
+  // With no init scripts there is no plans table, so the app only asks for an answer.
+  const stock = { pg: arg, init: 'none', query: 'SELECT 1' } as const;
+  for (let i = 0; i < 10; i++) await add('pg_isready, socket', stock);
+  for (let i = 0; i < 10; i++) await add('pg_isready, TCP', stock);
 }
 mkdirSync('results/raw', { recursive: true });
 writeFileSync(`results/raw/${mode}-${arg}.json`, `${JSON.stringify(rows, null, 2)}\n`);
