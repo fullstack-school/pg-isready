@@ -81,13 +81,14 @@ jobs:
           --health-retries 60
     env:
       PGPASSWORD: secret
-      ID: ${{ job.services.db.id }}
     steps:
       - name: The job's first query
         id: query
         continue-on-error: true
         run: psql -h localhost -U postgres -d app -Atc 'SELECT count(*) FROM plans'
       - name: When the check first passed
+        env:
+          ID: ${{ job.services.db.id }}
         run: |
           echo "${{ matrix.name }}: first query ${{ steps.query.outcome }}"
           docker inspect "$ID" --format '{{.State.StartedAt}} {{json .State.Health.Log}}' | head -c 1500
