@@ -18,6 +18,17 @@ test('pg_isready over TCP holds the app until init is done', async () => {
 });
 // #endregion
 
+test('during init the two addresses give opposite answers', async () => {
+  await using lab = new Lab({ check: checks['pg_isready, TCP'], init: 'slow' });
+  await lab.docker('compose', 'up', '-d', '--quiet-pull', 'db');
+  await lab.until(async () => (await lab.exec('pg_isready')).code === 0, 7000);
+  const socket = await lab.exec('pg_isready -U postgres -d app');
+  const tcp = await lab.exec('pg_isready -h 127.0.0.1 -U postgres -d app');
+  assert.equal(socket.out, '/var/run/postgresql:5432 - accepting connections');
+  assert.match(tcp.out, /^127\.0\.0\.1:5432 - no response/);
+  assert.deepEqual([socket.code, tcp.code], [0, 2]);
+});
+
 test("the example in Docker's startup-order docs lets the app in early", async () => {
   // https://docs.docker.com/compose/how-tos/startup-order/, read 2026-12-29
   const options = { init: 'slow', interval: '10s', retries: 5, startPeriod: '30s' } as const;

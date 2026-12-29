@@ -85,7 +85,7 @@ If no init script matters to your app, `pg_isready -h 127.0.0.1` is enough. Keep
 
 ## What the tests prove
 
-- `slow-init.test.ts`: the socket check lets the app in during init, and so does the example in Docker's startup-order docs. The TCP check waits. A `LIMIT 1` query passes on an empty table.
+- `slow-init.test.ts`: during init `pg_isready` says yes on the socket and gets no response over TCP. The socket check lets the app in during init, and so does the example in Docker's startup-order docs. The TCP check waits. A `LIMIT 1` query passes on an empty table.
 - `failed-init.test.ts`: after a failed init script and a restart, `pg_isready` and `SELECT 1` pass over TCP on a database with no seed. The query for seeded rows never does.
 - `inputs.test.ts`: `pg_isready` exits 0 with a wrong user, database or password, and with no free connection. `psql -h 127.0.0.1` in the container accepts a wrong password.
 - `fixed.test.ts`: the `compose.yaml` to copy hands the app a seeded database.
