@@ -16,7 +16,7 @@ jobs:
         file: [slow-init, failed-init, inputs, fixed]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - run: npm ci
@@ -32,7 +32,7 @@ jobs:
         run: [slow 1, slow 2, slow 3, slow 4, slow 5, stock 19.0, stock 18.7]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - run: npm ci
